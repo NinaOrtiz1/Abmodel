@@ -1,0 +1,35 @@
+-- Endpoints principales para probar en Postman
+
+-- Login admin (POST)
+-- URL: https://TU_DOMINIO/public/login.php
+-- Body (x-www-form-urlencoded):
+-- usuario=admin
+-- clave=tu_clave
+-- login=1
+
+-- Login usuario (POST)
+-- URL: https://TU_DOMINIO/public/login.php
+-- Body (x-www-form-urlencoded):
+-- usuario=correo@ejemplo.com
+-- clave=tu_clave
+-- login=1
+
+-- Registro usuario (POST)
+-- URL: https://TU_DOMINIO/public/login.php
+-- Body (x-www-form-urlencoded):
+-- nombre=Juan
+-- correo=juan@mail.com
+-- clave=123456
+-- registrar_usuario=1
+
+-- CRUD Salones y Eventos (API)
+-- URL: https://TU_DOMINIO/public/salones.php?api
+-- Métodos: GET, POST, PUT, DELETE
+-- Ver documentación en salones.php
+
+-- CRUD Usuarios (solo admin)
+-- URL: https://TU_DOMINIO/public/usuarios.php
+-- Métodos: POST, GET, PUT, DELETE
+-- Ver documentación en usuarios.php
+
+-- Puedes importar este archivo en Postman como referencia para probar los endpoints.

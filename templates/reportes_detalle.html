@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reportes Detallados</title>
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f8f9fa; }
+        .card-shadow { box-shadow: 0 4px 24px 0 #007B5C33, 0 1.5px 8px 0 #F4A30033; border: none; }
+        .copyright-admodel { color: #00A383; font-size: 0.95rem; text-align: center; margin-top: 1.5rem; font-weight: 500; }
+        .table th { background: #007B5C; color: #fff; }
+        .table td { background: #fff; }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand logo-locker" href="dashboard.php" style="color:#007B5C;font-weight:bold;">Locker Admin</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="usuarios.php">Usuarios</a></li>
+        <li class="nav-item"><a class="nav-link" href="salones.php">Salones</a></li>
+        <li class="nav-item"><a class="nav-link active" href="reportes_detalle.php">Reportes Detallados</a></li>
+        <li class="nav-item"><a class="nav-link" href="logout.php">Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="container mt-4">
+    <div class="card card-shadow p-4 mb-4">
+        <h2 class="mb-4" style="color:#007B5C;">Accesos de Administradores</h2>
+        <canvas id="graficaAdmin" height="80"></canvas>
+        <table class="table mt-4">
+            <thead><tr><th>Nombre</th><th>Total Accesos</th></tr></thead>
+            <tbody>
+                <?php foreach ($accesosAdmin as $row): ?>
+                <tr><td><?= htmlspecialchars($row['nombre']) ?></td><td><?= $row['total'] ?></td></tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+    <div class="card card-shadow p-4 mb-4">
+        <h2 class="mb-4" style="color:#007B5C;">Accesos de Usuarios</h2>
+        <canvas id="graficaUsuario" height="80"></canvas>
+        <table class="table mt-4">
+            <thead><tr><th>Nombre</th><th>Total Accesos</th></tr></thead>
+            <tbody>
+                <?php foreach ($accesosUsuario as $row): ?>
+                <tr><td><?= htmlspecialchars($row['nombre']) ?></td><td><?= $row['total'] ?></td></tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    </div>
+</div>
+<!-- Sustituir bloque de Bufalito y copyright por la versión interactiva y fija -->
+<div id="bufalito-container" style="background:transparent;box-shadow:none;">
+  <div class="modelViewPort mb-2" style="margin:0 auto;">
+    <div class="eva">
+      <div class="head">
+        <div class="eyeChamber">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="hand"></div>
+        <div class="hand"></div>
+        <div class="scannerThing"></div>
+        <div class="scannerOrigin"></div>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mb-1" style="font-weight:600;color:#007B5C;font-size:1.1rem;text-shadow:0 1px 2px rgba(255,255,255,0.5);">Bufalito</div>
+  <div id="bufalito-msg" class="alert alert-info text-center"></div>
+  <div id="bufalito-interact">
+    <input type="text" id="bufalito-input" placeholder="Escribe tu pregunta...">
+    <button id="bufalito-send" class="btn btn-success btn-sm" style="border-radius:0.7rem;padding:0.4rem 0.8rem;">Preguntar</button>
+  </div>
+</div>
+<div class="copyright-admodel" style="position:fixed;bottom:1vh;left:0;width:100vw;text-align:center;color:#222;font-size:1rem;z-index:1;background:transparent;pointer-events:none;">&copy; 2025 ABMODEL todos los derechos reservados</div>
+<script src="../assets/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Admin
+    const labelsAdmin = <?= json_encode(array_column($accesosAdmin, 'nombre')) ?>;
+    const dataAdmin = <?= json_encode(array_column($accesosAdmin, 'total')) ?>;
+    new Chart(document.getElementById('graficaAdmin').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labelsAdmin,
+            datasets: [{ label: 'Accesos', data: dataAdmin, backgroundColor: '#007B5C' }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+    // Usuario
+    const labelsUsuario = <?= json_encode(array_column($accesosUsuario, 'nombre')) ?>;
+    const dataUsuario = <?= json_encode(array_column($accesosUsuario, 'total')) ?>;
+    new Chart(document.getElementById('graficaUsuario').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: labelsUsuario,
+            datasets: [{ label: 'Accesos', data: dataUsuario, backgroundColor: '#F4A300' }]
+        },
+        options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+    function mostrarSugerenciaBufalito(mensaje) {
+  const msgDiv = document.getElementById('bufalito-msg');
+  msgDiv.innerText = mensaje;
+  msgDiv.classList.add('show');
+  setTimeout(() => {
+      msgDiv.classList.remove('show');
+      setTimeout(() => { msgDiv.innerText = ''; }, 300);
+  }, 4000);
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  setTimeout(() => {
+      mostrarSugerenciaBufalito('¡Hola! Soy Bufalito, aquí puedes ver los reportes detallados de accesos. Haz clic en los nombres para ver más información.');
+  }, 1000);
+});
+document.getElementById('bufalito-send').addEventListener('click', function(){
+  const input = document.getElementById('bufalito-input').value.trim().toLowerCase();
+  let respuesta = '';
+  if(!input){
+    mostrarSugerenciaBufalito('Bufalito: Escribe tu pregunta para recibir ayuda.');
+    return;
+  }
+  this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+  setTimeout(() => {
+      this.innerHTML = 'Preguntar';
+      if(input.includes('admin') || input.includes('acceso')){
+        respuesta = 'Bufalito: Aquí puedes ver los accesos de administradores y usuarios en forma de gráfica y tabla.';
+      }else if(input.includes('reporte') || input.includes('detalle')){
+        respuesta = 'Bufalito: Los reportes muestran el total de accesos por persona. Haz clic en los nombres para ver más detalles si está disponible.';
+      }else if(input.includes('volver') || input.includes('dashboard')){
+        respuesta = 'Bufalito: Usa el menú superior para regresar al dashboard.';
+      }else{
+        respuesta = 'Bufalito: No entendí tu pregunta, ¿puedes ser más específico?';
+      }
+      mostrarSugerenciaBufalito(respuesta);
+      document.getElementById('bufalito-input').value = '';
+  }, 800);
+});
+document.getElementById('bufalito-input').addEventListener('keydown', function(e){
+  if(e.key==='Enter'){
+    document.getElementById('bufalito-send').click();
+  }
+});
+const modelViewPort = document.querySelector('.modelViewPort');
+if(modelViewPort) {
+    modelViewPort.addEventListener('mouseenter', () => {
+        modelViewPort.style.transform = 'scale(1.1) rotate(5deg)';
+    });
+    modelViewPort.addEventListener('mouseleave', () => {
+        modelViewPort.style.transform = 'scale(1)';
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salones y Agenda</title>
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+    <link href="../assets/css/fullcalendar.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #007B5C;
+            --secondary-color: #00A383;
+            --accent-color: #F4A300;
+            --dark-accent: #D97600;
+            --light-bg: rgba(255,255,255,0.97);
+            --shadow-primary: 0 8px 32px 0 #007B5C55;
+            --shadow-accent: 0 2px 16px 0 #F4A30055;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 60%, var(--accent-color) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card-custom {
+            box-shadow: var(--shadow-primary), var(--shadow-accent);
+            border: none;
+            border-radius: 1.5rem;
+            background: var(--light-bg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        .card-custom:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 #007B5C77, 0 4px 20px 0 #F4A30077;
+        }
+        .btn-success { background: var(--primary-color); border: none; font-weight: 500; border-radius: 0.7rem; transition: all 0.3s ease; }
+        .btn-success:hover { background: var(--secondary-color); }
+        .btn-warning { background: var(--accent-color); border: none; color: #fff; font-weight: 500; border-radius: 0.7rem; transition: all 0.3s ease; }
+        .btn-warning:hover { background: var(--dark-accent); color: #fff; }
+        .btn-danger { background: var(--dark-accent); border: none; font-weight: 500; transition: all 0.3s ease; }
+        .btn-danger:hover { background: var(--accent-color); }
+        .btn-primary { background: var(--secondary-color); border: none; font-weight: 500; border-radius: 0.7rem; transition: all 0.3s ease; }
+        .btn-primary:hover { background: var(--primary-color); }
+        .logo-locker { font-size: 2rem; color: var(--primary-color); font-weight: bold; letter-spacing: 2px; }
+        .copyright-admodel {
+            color: var(--secondary-color);
+            font-size: 0.95rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+            position: fixed;
+            bottom: 1vh;
+            left: 0;
+            width: 100vw;
+            z-index: 1;
+            background: transparent;
+            pointer-events: none;
+        }
+        .modelViewPort {
+            perspective: 1000px;
+            width: 5.5rem;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--primary-color);
+            overflow: hidden;
+            box-shadow: 0 2px 8px 0 #00A38355, 0 1px 4px 0 #F4A30055;
+            transition: transform 0.5s ease;
+        }
+        .modelViewPort:hover { transform: scale(1.08); }
+        .eva { --EVA-ROTATION-DURATION: 4s; transform-style: preserve-3d; animation: rotateRight var(--EVA-ROTATION-DURATION) linear infinite alternate; }
+        .head { position: relative; width: 6rem; height: 4rem; border-radius: 48% 53% 45% 55% / 79% 79% 20% 22%; background: linear-gradient(to right, #fff 45%, var(--accent-color)); }
+        .eyeChamber { width: 4.5rem; height: 2.75rem; position: relative; left: 50%; top: 55%; border-radius: 45% 53% 45% 48% / 62% 59% 35% 34%; background-color: var(--primary-color); box-shadow: 0px 0px 2px 2px var(--secondary-color), inset 0px 0px 0px 2px var(--accent-color); transform: translate(-50%, -50%); animation: moveRight var(--EVA-ROTATION-DURATION) linear infinite alternate; }
+        .eye { width: 1.2rem; height: 1.5rem; position: absolute; border-radius: 50%; }
+        .eye:first-child { left: 12px; top: 50%; background: repeating-linear-gradient(65deg,#9bdaeb 0px,#9bdaeb 1px,#fff 2px); box-shadow: inset 0px 0px 5px var(--secondary-color), 0px 0px 15px 1px var(--accent-color); transform: translate(0, -50%) rotate(-65deg); }
+        .eye:nth-child(2) { right: 12px; top: 50%; background: repeating-linear-gradient(-65deg,#9bdaeb 0px,#9bdaeb 1px,#fff 2px); box-shadow: inset 0px 0px 5px var(--secondary-color), 0px 0px 15px 1px var(--accent-color); transform: translate(0, -50%) rotate(65deg); }
+        .body { width: 6rem; height: 8rem; position: relative; margin-block-start: 0.25rem; border-radius: 47% 53% 45% 55% / 12% 9% 90% 88%; background: linear-gradient(to right, #fff 35%, var(--accent-color)); }
+        .hand { position: absolute; left: -1.5rem; top: 0.75rem; width: 2rem; height: 5.5rem; border-radius: 40%; background: linear-gradient(to left, #fff 15%, var(--accent-color)); box-shadow: 5px 0px 5px rgba(0,0,0,0.25); transform: rotateY(55deg) rotateZ(10deg); }
+        .hand:first-child { animation: compensateRotation var(--EVA-ROTATION-DURATION) linear infinite alternate; }
+        .hand:nth-child(2) { left: 92%; background: linear-gradient(to right, #fff 15%, var(--accent-color)); transform: rotateY(55deg) rotateZ(-10deg); animation: compensateRotationRight var(--EVA-ROTATION-DURATION) linear infinite alternate; }
+        .scannerThing { width: 0; height: 0; position: absolute; left: 60%; top: 10%; border-top: 180px solid var(--secondary-color); border-left: 250px solid transparent; border-right: 250px solid transparent; transform-origin: top left; mask: linear-gradient(to right, #fff, transparent 35%); animation: glow 2s cubic-bezier(0.86,0,0.07,1) infinite; }
+        .scannerOrigin { position: absolute; width: 8px; aspect-ratio: 1; border-radius: 50%; left: 60%; top: 10%; background: var(--accent-color); box-shadow: inset 0px 0px 5px var(--primary-color); animation: moveRight var(--EVA-ROTATION-DURATION) linear infinite; }
+        @keyframes rotateRight { from { transform: rotateY(0deg); } to { transform: rotateY(25deg); } }
+        @keyframes moveRight { from { transform: translate(-50%, -50%); } to { transform: translate(-40%, -50%); } }
+        @keyframes compensateRotation { from { transform: rotateY(55deg) rotateZ(10deg); } to { transform: rotatey(30deg) rotateZ(10deg); } }
+        @keyframes compensateRotationRight { from { transform: rotateY(55deg) rotateZ(-10deg); } to { transform: rotateY(70deg) rotateZ(-10deg); } }
+        @keyframes glow { from { opacity: 0; } 20% { opacity: 1; } 45% { transform: rotate(-25deg); } 75% { transform: rotate(5deg); } 100% { opacity: 0; } }
+        #bufalito-container {
+            position: fixed;
+            right: 0.5vw;
+            bottom: 1vh;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 80px;
+            background: transparent;
+            box-shadow: none;
+        }
+        #bufalito-msg {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--primary-color);
+            font-weight: 500;
+            min-width: 80px;
+            max-width: 120px;
+            box-shadow: 0 2px 8px rgba(0, 123, 92, 0.12);
+            border-radius: 0.5rem;
+            display: none;
+            border: none;
+            padding: 0.15rem 0.3rem;
+            opacity: 0;
+            transform: translateY(3px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            font-size: 0.55rem;
+        }
+        #bufalito-msg.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        #bufalito-interact {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: row;
+            gap: 8px;
+        }
+        #bufalito-input {
+            border-radius: 0.7rem;
+            border: 1px solid var(--secondary-color);
+            padding: 0.4rem 0.8rem;
+            min-width: 120px;
+            max-width: 180px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+        #bufalito-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(244, 163, 0, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <div class="text-center mt-3">
+      <a href="dashboard.php" class="btn btn-3d">Volver</a>
+    </div>
+        .btn-3d {
+          background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 60%, var(--accent-color) 100%);
+          color: #fff;
+          font-weight: 600;
+          border: none;
+          border-radius: 1rem;
+          box-shadow: 0 8px 24px 0 #007B5C55, 0 2px 16px 0 #F4A30055;
+          padding: 12px 32px;
+          font-size: 1.15rem;
+          letter-spacing: 1px;
+          transition: transform 0.2s, box-shadow 0.2s;
+          text-shadow: 0 2px 8px #00A38355;
+        }
+        .btn-3d:hover {
+          transform: translateY(-4px) scale(1.05);
+          box-shadow: 0 16px 40px 0 #00A38377, 0 4px 20px 0 #F4A30077;
+          background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+        }
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand logo-locker" href="dashboard.php" style="color:#007B5C;font-weight:bold;">Locker Admin</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="usuarios.php">Usuarios</a></li>
+        <li class="nav-item"><a class="nav-link active" href="salones.php">Salones</a></li>
+        <li class="nav-item"><a class="nav-link" href="reportes.php">Reportes</a></li>
+        <li class="nav-item"><a class="nav-link" href="logout.php">Cerrar sesión</a></li>
+      </ul>
+        <a href="dashboard.php" class="btn btn-secondary mt-4">Volver</a>
+    </div>
+    <div class="copyright-admodel">&copy; 2025 AdModel</div>
+    <div class="copyright-admodel">&copy; 2025 ABMODEL todos los derechos reservados</div>
+  </div>
+</nav>
+<div class="container mt-4">
+    <div class="card card-custom shadowed p-4">
+        <h2 class="mb-4" style="color:#007B5C;">Registro de Salones</h2>
+        <button class="btn btn-success mb-3" data-bs-toggle="modal" data-bs-target="#modalSalon">Agregar Salón</button>
+        <ul class="list-group mb-4" id="listaSalones">
+            <!-- Salones se cargan dinámicamente -->
+        </ul>
+        <button class="btn btn-primary mb-3" data-bs-toggle="modal" data-bs-target="#modalEvento">Agendar Evento</button>
+        <div id="calendar"></div>
+        <div class="mt-3" id="eventosCrudInfo"></div>
+        <a href="dashboard.php" class="btn btn-secondary mt-4">Volver</a>
+    </div>
+</div>
+<!-- Asistente Virtual Bufalito -->
+<div id="bufalito-container">
+  <div class="modelViewPort mb-2" style="margin:0 auto;">
+    <div class="eva">
+      <div class="head">
+        <div class="eyeChamber">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="hand"></div>
+        <div class="hand"></div>
+        <div class="scannerThing"></div>
+        <div class="scannerOrigin"></div>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mb-1" style="font-weight:600;color:#007B5C;font-size:1.1rem;text-shadow:0 1px 2px rgba(255,255,255,0.5);">Bufalito</div>
+  <div id="bufalito-msg" class="alert alert-info text-center"></div>
+  <div id="bufalito-interact">
+    <input type="text" id="bufalito-input" placeholder="Escribe tu pregunta...">
+    <button id="bufalito-send" class="btn btn-success btn-sm" style="border-radius:0.7rem;padding:0.4rem 0.8rem;">Preguntar</button>
+  </div>
+</div>
+<!-- Modales de salón y evento aquí, igual que en el PHP -->
+<script src="../assets/js/bootstrap.bundle.min.js"></script>
+<script src="../assets/js/fullcalendar.min.js"></script>
+<script>
+    function mostrarSugerenciaBufalito(mensaje) {
+      const msgDiv = document.getElementById('bufalito-msg');
+      msgDiv.innerText = mensaje;
+      msgDiv.classList.add('show');
+      setTimeout(() => {
+          msgDiv.classList.remove('show');
+          setTimeout(() => { msgDiv.innerText = ''; }, 300);
+      }, 4000);
+    }
+    // Mensaje inicial
+    window.addEventListener('DOMContentLoaded',()=>{
+      setTimeout(() => {
+          mostrarSugerenciaBufalito('¡Hola! Soy Bufalito, aquí puedes agendar eventos y registrar salones. Usa el calendario para visualizar tus reservas.');
+      }, 1000);
+    });
+    // Interacción con Bufalito
+    document.getElementById('bufalito-send').addEventListener('click', function(){
+      const input = document.getElementById('bufalito-input').value.trim().toLowerCase();
+      let respuesta = '';
+      if(!input){
+        mostrarSugerenciaBufalito('Bufalito: Escribe tu pregunta para recibir ayuda.');
+        return;
+      }
+      this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+      setTimeout(() => {
+          this.innerHTML = 'Preguntar';
+          if(input.includes('agendar') || input.includes('evento')){
+            respuesta = 'Bufalito: Haz clic en "Agendar Evento" y completa los datos.';
+          }else if(input.includes('salón') || input.includes('registrar')){
+            respuesta = 'Bufalito: Haz clic en "Agregar Salón" para registrar uno nuevo.';
+          }else if(input.includes('calendario')){
+            respuesta = 'Bufalito: Usa el calendario para ver y gestionar tus reservas.';
+          }else if(input.includes('volver') || input.includes('dashboard')){
+            respuesta = 'Bufalito: Haz clic en "Volver" para regresar al dashboard.';
+          }else{
+            respuesta = 'Bufalito: No entendí tu pregunta, ¿puedes ser más específico?';
+          }
+          mostrarSugerenciaBufalito(respuesta);
+          document.getElementById('bufalito-input').value = '';
+      }, 800);
+    });
+    document.getElementById('bufalito-input').addEventListener('keydown', function(e){
+      if(e.key==='Enter'){
+        document.getElementById('bufalito-send').click();
+      }
+    });
+    // Efecto de hover en el modelo 3D
+    const modelViewPort = document.querySelector('.modelViewPort');
+    if(modelViewPort) {
+        modelViewPort.addEventListener('mouseenter', () => {
+            modelViewPort.style.transform = 'scale(1.1) rotate(5deg)';
+        });
+        modelViewPort.addEventListener('mouseleave', () => {
+            modelViewPort.style.transform = 'scale(1)';
+        });
+    }
+</script>
+</body>
+</html>

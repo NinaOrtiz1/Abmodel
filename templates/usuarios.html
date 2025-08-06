@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRUD Usuarios</title>
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        /* --- Bufalito: CSS unificado para todas las pantallas --- */
+#bufalito-container {
+    position: fixed;
+    left: 1vw;
+    bottom: 2vh;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    max-width: 140px;
+}
+.modelViewPort {
+    perspective: 1000px;
+    width: 6rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--primary-color);
+    overflow: hidden;
+    box-shadow: 0 2px 8px 0 #00A38355, 0 1px 4px 0 #F4A30055;
+    transition: transform 0.5s ease;
+    cursor: pointer;
+}
+.modelViewPort:hover {
+    transform: scale(1.08);
+}
+.bufalito-name {
+    font-weight: 600;
+    color: var(--primary-color);
+    font-size: 0.7rem;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+    margin-bottom: 0.2rem;
+}
+#bufalito-msg {
+    background: rgba(255, 255, 255, 0.95);
+    color: #333;
+    font-weight: 500;
+    min-width: 90px;
+    max-width: 120px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    border-radius: 0.5rem;
+    padding: 0.3rem 0.5rem;
+    border: none;
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    position: absolute;
+    bottom: 100%;
+    right: 0;
+    margin-bottom: 0.3rem;
+    display: none;
+    font-size: 0.7rem;
+}
+#bufalito-msg.show {
+    opacity: 1;
+    transform: translateY(0);
+    display: block;
+}
+#bufalito-interact {
+    margin-top: 0.2rem;
+    display: flex;
+    gap: 0.2rem;
+}
+#bufalito-input {
+    border-radius: 0.4rem;
+    border: 1px solid var(--secondary-color);
+    padding: 0.2rem 0.4rem;
+    width: 60px;
+    font-size: 0.6rem;
+    transition: all 0.3s ease;
+    outline: none;
+    background: rgba(255, 255, 255, 0.9);
+}
+#bufalito-input:focus {
+    border-color: var(--accent-color);
+    box-shadow: 0 0 0 1px rgba(244, 163, 0, 0.15);
+}
+#bufalito-send {
+    border-radius: 0.4rem;
+    padding: 0.2rem 0.5rem;
+    background: var(--primary-color);
+    border: none;
+    color: white;
+    font-weight: 500;
+    font-size: 0.6rem;
+    transition: all 0.3s ease;
+}
+#bufalito-send:hover {
+    background: var(--secondary-color);
+    transform: translateY(-2px);
+}
+.eva {
+    --EVA-ROTATION-DURATION: 4s;
+    transform-style: preserve-3d;
+    animation: rotateRight var(--EVA-ROTATION-DURATION) linear infinite alternate;
+    transform: scale(0.8);
+}
+.head {
+    position: relative;
+    width: 4.8rem;
+    height: 3.2rem;
+    border-radius: 48% 53% 45% 55% / 79% 79% 20% 22%;
+    background: linear-gradient(to right, #fff 45%, var(--accent-color));
+}
+.eyeChamber {
+    width: 3.6rem;
+    height: 2.2rem;
+    position: relative;
+    left: 50%;
+    top: 55%;
+    border-radius: 45% 53% 45% 48% / 62% 59% 35% 34%;
+    background-color: var(--primary-color);
+    box-shadow: 0px 0px 2px 2px var(--secondary-color), inset 0px 0px 0px 2px var(--accent-color);
+    transform: translate(-50%, -50%);
+    animation: moveRight var(--EVA-ROTATION-DURATION) linear infinite alternate;
+}
+.eye {
+    width: 0.96rem;
+    height: 1.2rem;
+    position: absolute;
+    border-radius: 50%;
+}
+.eye:first-child {
+    left: 10px;
+    top: 50%;
+    background: repeating-linear-gradient(65deg, #9bdaeb 0px, #9bdaeb 1px, #fff 2px);
+    box-shadow: inset 0px 0px 5px var(--secondary-color), 0px 0px 12px 1px var(--accent-color);
+    transform: translate(0, -50%) rotate(-65deg);
+}
+.eye:nth-child(2) {
+    right: 10px;
+    top: 50%;
+    background: repeating-linear-gradient(-65deg, #9bdaeb 0px, #9bdaeb 1px, #fff 2px);
+    box-shadow: inset 0px 0px 5px var(--secondary-color), 0px 0px 12px 1px var(--accent-color);
+    transform: translate(0, -50%) rotate(65deg);
+}
+.body {
+    width: 4.8rem;
+    height: 6.4rem;
+    position: relative;
+    margin-block-start: 0.2rem;
+    border-radius: 47% 53% 45% 55% / 12% 9% 90% 88%;
+    background: linear-gradient(to right, #fff 35%, var(--accent-color));
+}
+.hand {
+    position: absolute;
+    left: -1.2rem;
+    top: 0.6rem;
+    width: 1.6rem;
+    height: 4.4rem;
+    border-radius: 40%;
+    background: linear-gradient(to left, #fff 15%, var(--accent-color));
+    box-shadow: 4px 0px 4px rgba(0, 0, 0, 0.2);
+    transform: rotateY(55deg) rotateZ(10deg);
+}
+.hand:first-child {
+    animation: compensateRotation var(--EVA-ROTATION-DURATION) linear infinite alternate;
+}
+.hand:nth-child(2) {
+    left: 92%;
+    background: linear-gradient(to right, #fff 15%, var(--accent-color));
+    transform: rotateY(55deg) rotateZ(-10deg);
+    animation: compensateRotationRight var(--EVA-ROTATION-DURATION) linear infinite alternate;
+}
+.scannerThing {
+    width: 0;
+    height: 0;
+    position: absolute;
+    left: 60%;
+    top: 10%;
+    border-top: 144px solid var(--secondary-color);
+    border-left: 200px solid transparent;
+    border-right: 200px solid transparent;
+    transform-origin: top left;
+    mask: linear-gradient(to right, #fff, transparent 35%);
+    animation: glow 2s cubic-bezier(0.86, 0, 0.07, 1) infinite;
+}
+.scannerOrigin {
+    position: absolute;
+    width: 6px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    left: 60%;
+    top: 10%;
+    background: var(--accent-color);
+    box-shadow: inset 0px 0px 4px var(--primary-color);
+    animation: moveRight var(--EVA-ROTATION-DURATION) linear infinite;
+}
+@keyframes rotateRight {
+    from { transform: rotateY(0deg); }
+    to { transform: rotateY(25deg); }
+}
+@keyframes moveRight {
+    from { transform: translate(-50%, -50%); }
+    to { transform: translate(-40%, -50%); }
+}
+@keyframes compensateRotation {
+    from { transform: rotateY(55deg) rotateZ(10deg); }
+    to { transform: rotatey(30deg) rotateZ(10deg); }
+}
+@keyframes compensateRotationRight {
+    from { transform: rotateY(55deg) rotateZ(-10deg); }
+    to { transform: rotateY(70deg) rotateZ(-10deg); }
+}
+@keyframes glow {
+    from { opacity: 0; }
+    20% { opacity: 1; }
+    45% { transform: rotate(-25deg); }
+    75% { transform: rotate(5deg); }
+    100% { opacity: 0; }
+}
+        :root {
+            --primary-color: #007B5C;
+            --secondary-color: #00A383;
+            --accent-color: #F4A300;
+            --dark-accent: #D97600;
+            --light-bg: rgba(255,255,255,0.97);
+            --shadow-primary: 0 8px 32px 0 #007B5C55;
+            --shadow-accent: 0 2px 16px 0 #F4A30055;
+        }
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 60%, var(--accent-color) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .card-shadow {
+            box-shadow: var(--shadow-primary), var(--shadow-accent);
+            border: none;
+            border-radius: 1.5rem;
+            background: var(--light-bg);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        .card-shadow:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 #007B5C77, 0 4px 20px 0 #F4A30077;
+        }
+        .btn-success { background: var(--primary-color); border: none; font-weight: 500; border-radius: 0.7rem; transition: all 0.3s ease; }
+        .btn-success:hover { background: var(--secondary-color); }
+        .btn-warning { background: var(--accent-color); border: none; color: #fff; font-weight: 500; border-radius: 0.7rem; transition: all 0.3s ease; }
+        .btn-warning:hover { background: var(--dark-accent); color: #fff; }
+        .btn-danger { background: var(--dark-accent); border: none; font-weight: 500; transition: all 0.3s ease; }
+        .btn-danger:hover { background: var(--accent-color); }
+        .btn-primary { background: var(--secondary-color); border: none; font-weight: 500; border-radius: 0.7rem; transition: all 0.3s ease; }
+        .btn-primary:hover { background: var(--primary-color); }
+        .logo-locker { font-size: 2rem; color: var(--primary-color); font-weight: bold; letter-spacing: 2px; }
+        .copyright-admodel {
+            color: var(--secondary-color);
+            font-size: 0.95rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+            position: fixed;
+            bottom: 1vh;
+            left: 0;
+            width: 100vw;
+            z-index: 1;
+            background: transparent;
+            pointer-events: none;
+        }
+        @keyframes rotateRight { from { transform: rotateY(0deg); } to { transform: rotateY(25deg); } }
+        @keyframes moveRight { from { transform: translate(-50%, -50%); } to { transform: translate(-40%, -50%); } }
+        @keyframes compensateRotation { from { transform: rotateY(55deg) rotateZ(10deg); } to { transform: rotatey(30deg) rotateZ(10deg); } }
+        @keyframes compensateRotationRight { from { transform: rotateY(55deg) rotateZ(-10deg); } to { transform: rotateY(70deg) rotateZ(-10deg); } }
+        @keyframes glow { from { opacity: 0; } 20% { opacity: 1; } 45% { transform: rotate(-25deg); } 75% { transform: rotate(5deg); } 100% { opacity: 0; } }
+    </style>
+</head>
+<body>
+    <div class="text-center mt-3">
+      <a href="dashboard.php" class="btn btn-3d">Volver</a>
+    </div>
+        .btn-3d {
+          background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 60%, var(--accent-color) 100%);
+          color: #fff;
+          font-weight: 600;
+          border: none;
+          border-radius: 1rem;
+          box-shadow: 0 8px 24px 0 #007B5C55, 0 2px 16px 0 #F4A30055;
+          padding: 12px 32px;
+          font-size: 1.15rem;
+          letter-spacing: 1px;
+          transition: transform 0.2s, box-shadow 0.2s;
+          text-shadow: 0 2px 8px #00A38355;
+        }
+        .btn-3d:hover {
+          transform: translateY(-4px) scale(1.05);
+          box-shadow: 0 16px 40px 0 #00A38377, 0 4px 20px 0 #F4A30077;
+          background: linear-gradient(135deg, var(--accent-color) 0%, var(--primary-color) 100%);
+        }
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand logo-locker" href="dashboard.php" style="color:#007B5C;font-weight:bold;">Locker Admin</a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link" href="dashboard.php">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link active" href="usuarios.php">Usuarios</a></li>
+        <li class="nav-item"><a class="nav-link" href="salones.php">Salones</a></li>
+        <li class="nav-item"><a class="nav-link" href="reportes.php">Reportes</a></li>
+        <li class="nav-item"><a class="nav-link" href="logout.php">Cerrar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<div class="container mt-4">
+    <h2>Gestión de Usuarios</h2>
+    <form method="post" action="usuarios.php" class="mb-4">
+        <div class="row">
+            <div class="col-md-3">
+                <input type="text" name="nombre" class="form-control" placeholder="Nombre" required>
+            </div>
+            <div class="col-md-3">
+                <input type="email" name="correo" class="form-control" placeholder="Correo" required>
+            </div>
+            <div class="col-md-3">
+                <input type="password" name="clave" class="form-control" placeholder="Contraseña">
+            </div>
+            <div class="col-md-3">
+                <button type="submit" name="crear" class="btn btn-success w-100">Crear</button>
+            </div>
+        </div>
+    </form>
+    <h4>Usuarios registrados</h4>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Correo</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Aquí se mostrarán los usuarios dinámicamente desde PHP -->
+        </tbody>
+    </table>
+    <a href="dashboard.php" class="btn btn-secondary mt-4">Volver</a>
+    <div class="card card-shadow p-4">
+    </div>
+    <div class="copyright-admodel">&copy; 2025 ABMODEL todos los derechos reservados</div>
+    </div>
+</div>
+<!-- Asistente Virtual Bufalito -->
+<div id="bufalito-container">
+  <!-- Selector de idioma -->
+  <div class="mb-2 text-center">
+    <label for="idioma-bufalito" class="form-label" style="font-weight:600;color:#007B5C;">Idioma / Language</label>
+    <select id="idioma-bufalito" class="form-select" style="max-width:180px;margin:0 auto;">
+      <option value="es">Español</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+  <div class="modelViewPort mb-2" style="margin:0 auto;">
+    <div class="eva">
+      <div class="head">
+        <div class="eyeChamber">
+          <div class="eye"></div>
+          <div class="eye"></div>
+        </div>
+      </div>
+      <div class="body">
+        <div class="hand"></div>
+        <div class="hand"></div>
+        <div class="scannerThing"></div>
+        <div class="scannerOrigin"></div>
+      </div>
+    </div>
+  </div>
+  <div class="text-center mb-1" style="font-weight:600;color:#007B5C;font-size:1.1rem;text-shadow:0 1px 2px rgba(255,255,255,0.5);">Bufalito</div>
+  <div id="bufalito-msg" class="alert alert-info text-center"></div>
+  <div id="bufalito-interact">
+    <input type="text" id="bufalito-input" placeholder="Escribe tu pregunta...">
+    <button id="bufalito-send" class="btn btn-success btn-sm" style="border-radius:0.7rem;padding:0.4rem 0.8rem;">Preguntar</button>
+  </div>
+</div>
+<script src="../assets/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Mensajes bilingües para Bufalito - Gestión de usuarios
+    const mensajesBufalito = {
+      es: {
+        inicial: '¡Hola! Soy Bufalito, aquí puedes crear, editar y eliminar usuarios. Usa contraseñas seguras.',
+        crear: 'Bufalito: Llena los campos y haz clic en "Crear" para agregar un usuario.',
+        editar: 'Bufalito: Haz clic en "Editar" junto al usuario que deseas modificar.',
+        eliminar: 'Bufalito: Haz clic en "Eliminar" junto al usuario que deseas borrar.',
+        clave: 'Bufalito: Usa contraseñas seguras y guárdalas en un lugar seguro.',
+        volver: 'Bufalito: Haz clic en "Volver" para regresar al dashboard.',
+        pregunta: 'Bufalito: Escribe tu pregunta para recibir ayuda.',
+        desconocido: 'Bufalito: No entendí tu pregunta, ¿puedes ser más específico?'
+      },
+      en: {
+        inicial: 'Hi! I am Bufalito, here you can create, edit and delete users. Use strong passwords.',
+        crear: 'Bufalito: Fill in the fields and click "Create" to add a user.',
+        editar: 'Bufalito: Click "Edit" next to the user you want to modify.',
+        eliminar: 'Bufalito: Click "Delete" next to the user you want to remove.',
+        clave: 'Bufalito: Use strong passwords and keep them safe.',
+        volver: 'Bufalito: Click "Back" to return to the dashboard.',
+        pregunta: 'Bufalito: Type your question to get help.',
+        desconocido: 'Bufalito: I didn’t understand your question, can you be more specific?'
+      }
+    };
+    let idiomaBufalito = 'es';
+    document.getElementById('idioma-bufalito').addEventListener('change', function(){
+      idiomaBufalito = this.value;
+      mostrarSugerenciaBufalito(mensajesBufalito[idiomaBufalito].inicial);
+      document.getElementById('bufalito-send').innerText = idiomaBufalito==='es' ? 'Preguntar' : 'Ask';
+      document.getElementById('bufalito-input').placeholder = idiomaBufalito==='es' ? 'Escribe tu pregunta...' : 'Type your question...';
+    });
+    function mostrarSugerenciaBufalito(mensaje) {
+      const msgDiv = document.getElementById('bufalito-msg');
+      msgDiv.innerText = mensaje;
+      msgDiv.classList.add('show');
+      setTimeout(() => {
+          msgDiv.classList.remove('show');
+          setTimeout(() => { msgDiv.innerText = ''; }, 300);
+      }, 4000);
+    }
+    // Mensaje inicial
+    window.addEventListener('DOMContentLoaded',()=>{
+      setTimeout(() => {
+          mostrarSugerenciaBufalito(mensajesBufalito[idiomaBufalito].inicial);
+          document.getElementById('bufalito-send').innerText = idiomaBufalito==='es' ? 'Preguntar' : 'Ask';
+          document.getElementById('bufalito-input').placeholder = idiomaBufalito==='es' ? 'Escribe tu pregunta...' : 'Type your question...';
+      }, 1000);
+    });
+    // Interacción con Bufalito
+    document.getElementById('bufalito-send').addEventListener('click', function(){
+      const input = document.getElementById('bufalito-input').value.trim().toLowerCase();
+      let respuesta = '';
+      if(!input){
+        mostrarSugerenciaBufalito(mensajesBufalito[idiomaBufalito].pregunta);
+        return;
+      }
+      this.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>';
+      setTimeout(() => {
+          this.innerHTML = idiomaBufalito==='es' ? 'Preguntar' : 'Ask';
+          if(input.includes('crear') || input.includes('create')){
+            respuesta = mensajesBufalito[idiomaBufalito].crear;
+          }else if(input.includes('editar') || input.includes('edit')){
+            respuesta = mensajesBufalito[idiomaBufalito].editar;
+          }else if(input.includes('eliminar') || input.includes('delete')){
+            respuesta = mensajesBufalito[idiomaBufalito].eliminar;
+          }else if(input.includes('contraseña') || input.includes('clave') || input.includes('password')){
+            respuesta = mensajesBufalito[idiomaBufalito].clave;
+          }else if(input.includes('volver') || input.includes('dashboard') || input.includes('back')){
+            respuesta = mensajesBufalito[idiomaBufalito].volver;
+          }else{
+            respuesta = mensajesBufalito[idiomaBufalito].desconocido;
+          }
+          mostrarSugerenciaBufalito(respuesta);
+          document.getElementById('bufalito-input').value = '';
+      }, 800);
+    });
+    document.getElementById('bufalito-input').addEventListener('keydown', function(e){
+      if(e.key==='Enter'){
+        document.getElementById('bufalito-send').click();
+      }
+    });
+    // Efecto de hover en el modelo 3D
+    const modelViewPort = document.querySelector('.modelViewPort');
+    if(modelViewPort) {
+        modelViewPort.addEventListener('mouseenter', () => {
+            modelViewPort.style.transform = 'scale(1.1) rotate(5deg)';
+        });
+        modelViewPort.addEventListener('mouseleave', () => {
+            modelViewPort.style.transform = 'scale(1)';
+        });
+    }
+</script>
+</body>
+</html>

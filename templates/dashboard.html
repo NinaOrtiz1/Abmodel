@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema Lockers</title>
+    <link href="../assets/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #007B5C;
+            --secondary-color: #00A383;
+            --accent-color: #F4A300;
+            --dark-accent: #D97600;
+            --light-bg: rgba(255,255,255,0.97);
+            --shadow-primary: 0 8px 32px 0 #007B5C55;
+            --shadow-accent: 0 2px 16px 0 #F4A30055;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --text-dark: #333;
+            --text-light: #f8f9fa;
+        }
+        
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 60%, var(--accent-color) 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* Navbar */
+        .navbar-custom {
+            background: rgba(0, 0, 0, 0.8) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            padding: 0.8rem 1rem;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.4rem;
+            color: white !important;
+            display: flex;
+            align-items: center;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+        
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            transition: all 0.3s ease;
+            border-radius: 0.5rem;
+        }
+        
+        .nav-link:hover {
+            color: white !important;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Contenido principal */
+        .main-content {
+            flex: 1;
+            padding: 2rem 0;
+        }
+        
+        /* Tarjeta principal */
+        .dashboard-card {
+            background: var(--card-bg);
+            border-radius: 1.2rem;
+            box-shadow: var(--shadow-primary), var(--shadow-accent);
+            border: none;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 40px 0 #007B5C77, 0 4px 20px 0 #F4A30077;
+        }
+        
+        .card-header-custom {
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem;
+            border-bottom: none;
+        }
+        
+        .card-body-custom {
+            padding: 2rem;
+        }
+        
+        /* Botones */
+        .btn-dashboard {
+            border: none;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            padding: 1rem 1.5rem;
+            border-radius: 0.8rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+        
+        .btn-dashboard i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+        
+        .btn-primary-custom {
+            background: var(--primary-color);
+            color: white;
+        }
+        
+        .btn-primary-custom:hover {
+            background: var(--secondary-color);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0, 123, 92, 0.3);
+        }
+        
+        .btn-secondary-custom {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-secondary-custom:hover {
+            background: #5a6268;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-success-custom {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success-custom:hover {
+            background: #218838;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(40, 167, 69, 0.3);
+        }
+        
+        .btn-warning-custom {
+            background: var(--accent-color);
+            color: white;
+        }
+        
+        .btn-warning-custom:hover {
+            background: var(--dark-accent);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(244, 163, 0, 0.3);
+        }
+        
+        /* Botón de volver */
+        .btn-back {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1000;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-back:hover {
+            background: rgba(0, 0, 0, 0.9);
+            transform: translateY(-2px);
+        }
+        
+        /* Bienvenida */
+        .welcome-title {
+            color: var(--primary-color);
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        
+        .welcome-subtitle {
+            color: var(--secondary-color);
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+        
+        .user-info {
+            background: rgba(0, 163, 131, 0.1);
+            padding: 1rem;
+            border-radius: 0.8rem;
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--accent-color);
+        }
+        
+        /* Bufalito */
+
+        #bufalito-container {
+            position: fixed;
+            right: 1vw;
+            bottom: 2vh;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            max-width: 160px;
+        }
+
+        .modelViewPort {
+            perspective: 1000px;
+            width: 7rem;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--primary-color);
+            overflow: hidden;
+            box-shadow: 0 4px 16px 0 #00A38355, 0 2px 8px 0 #F4A30055;
+            transition: transform 0.5s ease;
+            cursor: pointer;
+        }
+
+        .modelViewPort:hover {
+            transform: scale(1.08);
+        }
+
+        .bufalito-name {
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.8rem;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+            margin-bottom: 0.3rem;
+        }
+
+        #bufalito-msg {
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--text-dark);
+            font-weight: 500;
+            min-width: 120px;
+            max-width: 160px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            border-radius: 0.6rem;
+            padding: 0.5rem 0.7rem;
+            border: none;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            position: absolute;
+            bottom: 100%;
+            right: 0;
+            margin-bottom: 0.5rem;
+            display: none;
+            font-size: 0.75rem;
+        }
+
+        #bufalito-msg.show {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        #bufalito-interact {
+            margin-top: 0.3rem;
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        #bufalito-input {
+            border-radius: 0.5rem;
+            border: 1px solid var(--secondary-color);
+            padding: 0.3rem 0.5rem;
+            width: 80px;
+            font-size: 0.7rem;
+            transition: all 0.3s ease;
+            outline: none;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        #bufalito-input:focus {
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 2px rgba(244, 163, 0, 0.15);
+        }
+
+        #bufalito-send {
+            border-radius: 0.5rem;
+            padding: 0.3rem 0.7rem;
+            background: var(--primary-color);
+            border: none;
+            color: white;
+            font-weight: 500;
+            font-size: 0.7rem;
+            transition: all 0.3s ease;
+        }
+
+        #bufalito-send:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+        }
+        
+        /* Footer */
+        .copyright {
+            color: white;
+            font-size: 0.9rem;
+            text-align: center;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.2);
+            margin-top: auto;
+        }
+        
+        /* Animaciones */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease forwards;
+        }
+        
+        .delay-1 { animation-delay: 0.1s; }
+        .delay-2 { animation-delay: 0.2s; }
+        .delay-3 { animation-delay: 0.3s; }
+        .delay-4 { animation-delay: 0.4s; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .btn-dashboard {
+                margin-bottom: 1rem;
+            }
+            
+            .modelViewPort {
+                width: 10rem;
+            }
+            
+            #bufalito-input {
+                width: 120px;
+            }
+        }
+        
+        /* Animaciones de Bufalito */
+        .eva {
+            --EVA-ROTATION-DURATION: 4s;
+            transform-style: preserve-3d;
+            animation: rotateRight var(--EVA-ROTATION-DURATION) linear infinite alternate;
+        }
+        
+        .head {
+            position: relative;
+            width: 6rem;
+            height: 4rem;
+            border-radius: 48% 53% 45% 55% / 79% 79% 20% 22%;
+            background: linear-gradient(to right, #fff 45%, var(--accent-color));
+        }
+        
+        .eyeChamber {
+            width: 4.5rem;
+            height: 2.75rem;
+            position: relative;
+            left: 50%;
+            top: 55%;
+            border-radius: 45% 53% 45% 48% / 62% 59% 35% 34%;
+            background-color: var(--primary-color);
+            box-shadow: 0px 0px 2px 2px var(--secondary-color), inset 0px 0px 0px 2px var(--accent-color);
+            transform: translate(-50%, -50%);
+            animation: moveRight var(--EVA-ROTATION-DURATION) linear infinite alternate;
+        }
+        
+        .eye {
+            width: 1.2rem;
+            height: 1.5rem;
+            position: absolute;
+            border-radius: 50%;
+        }
+        
+        .eye:first-child {
+            left: 12px;
+            top: 50%;
+            background: repeating-linear-gradient(65deg, #9bdaeb 0px, #9bdaeb 1px, #fff 2px);
+            box-shadow: inset 0px 0px 5px var(--secondary-color), 0px 0px 15px 1px var(--accent-color);
+            transform: translate(0, -50%) rotate(-65deg);
+        }
+        
+        .eye:nth-child(2) {
+            right: 12px;
+            top: 50%;
+            background: repeating-linear-gradient(-65deg, #9bdaeb 0px, #9bdaeb 1px, #fff 2px);
+            box-shadow: inset 0px 0px 5px var(--secondary-color), 0px 0px 15px 1px var(--accent-color);
+            transform: translate(0, -50%) rotate(65deg);
+        }
+        
+        .body {
+            width: 6rem;
+            height: 8rem;
+            position: relative;
+            margin-block-start: 0.25rem;
+            border-radius: 47% 53% 45% 55% / 12% 9% 90% 88%;
+            background: linear-gradient(to right, #fff 35%, var(--accent-color));
+        }
+        
+        .hand {
+            position: absolute;
+            left: -1.5rem;
+            top: 0.75rem;
+            width: 2rem;
+            height: 5.5rem;
+            border-radius: 40%;
+            background: linear-gradient(to left, #fff 15%, var(--accent-color));
+            box-shadow: 5px 0px 5px rgba(0, 0, 0, 0.25);
+            transform: rotateY(55deg) rotateZ(10deg);
+        }
+        
+        .hand:first-child {
+            animation: compensateRotation var(--EVA-ROTATION-DURATION) linear infinite alternate;
+        }
+        
+        .hand:nth-child(2) {
+            left: 92%;
+            background: linear-gradient(to right, #fff 15%, var(--accent-color));
+            transform: rotateY(55deg) rotateZ(-10deg);
+            animation: compensateRotationRight var(--EVA-ROTATION-DURATION) linear infinite alternate;
+        }
+        
+        .scannerThing {
+            width: 0;
+            height: 0;
+            position: absolute;
+            left: 60%;
+            top: 10%;
+            border-top: 180px solid var(--secondary-color);
+            border-left: 250px solid transparent;
+            border-right: 250px solid transparent;
+            transform-origin: top left;
+            mask: linear-gradient(to right, #fff, transparent 35%);
+            animation: glow 2s cubic-bezier(0.86, 0, 0.07, 1) infinite;
+        }
+        
+        .scannerOrigin {
+            position: absolute;
+            width: 8px;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            left: 60%;
+            top: 10%;
+            background: var(--accent-color);
+            box-shadow: inset 0px 0px 5px var(--primary-color);
+            animation: moveRight var(--EVA-ROTATION-DURATION) linear infinite;
+        }
+        
+        @keyframes rotateRight {
+            from { transform: rotateY(0deg); }
+            to { transform: rotateY(25deg); }
+        }
+        
+        @keyframes moveRight {
+            from { transform: translate(-50%, -50%); }
+            to { transform: translate(-40%, -50%); }
+        }
+        
+        @keyframes compensateRotation {
+            from { transform: rotateY(55deg) rotateZ(10deg); }
+            to { transform: rotatey(30deg) rotateZ(10deg); }
+        }
+        
+        @keyframes compensateRotationRight {
+            from { transform: rotateY(55deg) rotateZ(-10deg); }
+            to { transform: rotateY(70deg) rotateZ(-10deg); }
+        }
+        
+        @keyframes glow {
+            from { opacity: 0; }
+            20% { opacity: 1; }
+            45% { transform: rotate(-25deg); }
+            75% { transform: rotate(5deg); }
+            100% { opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Botón de volver -->
+    <a href="login.html" class="btn btn-back">
+        <i class="fas fa-arrow-left"></i>
+    </a>
+    
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-lock"></i> Locker Admin
+            </a>
+            <div class="collapse navbar-collapse">
+                <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="logout.php">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar sesión
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Contenido principal -->
+    <div class="main-content">
+        <div class="container">
+            <div class="dashboard-card fade-in">
+                <div class="card-header card-header-custom">
+                    <h2 class="mb-0">Panel de Control</h2>
+                </div>
+                <div class="card-body card-body-custom">
+                    <h3 class="welcome-title">Bienvenido al Dashboard</h3>
+                    <h4 class="welcome-subtitle">Hola, <?php global $nombreUsuario, $rolUsuario, $tarjetaUID; echo $rolUsuario . ' - ' . $nombreUsuario; ?> <i class="fas fa-hand-wave"></i></h4>
+                    
+                    <?php if ($rolUsuario === 'Administrador' && !empty($tarjetaUID)): ?>
+                        <div class="user-info fade-in delay-1">
+                            <p class="mb-0"><i class="fas fa-id-card"></i> <strong>Tarjeta UID:</strong> <?php echo $tarjetaUID; ?></p>
+                        </div>
+                    <?php endif; ?>
+                    
+                    <div class="row mt-4">
+                        <div class="col-md-6 col-lg-3 mb-4 fade-in delay-1">
+                            <a href="registrar_admin.php" class="btn btn-dashboard btn-primary-custom">
+                                <i class="fas fa-user-plus"></i> Registrar Administrador
+                            </a>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4 fade-in delay-2">
+                            <a href="salones.php" class="btn btn-dashboard btn-secondary-custom">
+                                <i class="fas fa-door-open"></i> Registro de Salones
+                            </a>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4 fade-in delay-3">
+                            <a href="usuarios.php" class="btn btn-dashboard btn-success-custom">
+                                <i class="fas fa-users-cog"></i> Usuarios
+                            </a>
+                        </div>
+                        <div class="col-md-6 col-lg-3 mb-4 fade-in delay-4">
+                            <a href="reportes.php" class="btn btn-dashboard btn-warning-custom">
+                                <i class="fas fa-chart-bar"></i> Reportes
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <footer class="copyright">
+        &copy; 2025 ABMODEL - Todos los derechos reservados
+    </footer>
+    
+    <!-- Asistente Virtual Bufalito -->
+    <div id="bufalito-container">
+        <div class="modelViewPort mb-2">
+            <div class="eva">
+                <div class="head">
+                    <div class="eyeChamber">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                </div>
+                <div class="body">
+                    <div class="hand"></div>
+                    <div class="hand"></div>
+                    <div class="scannerThing"></div>
+                    <div class="scannerOrigin"></div>
+                </div>
+            </div>
+        </div>
+        <div class="bufalito-name">Bufalito</div>
+        <div id="bufalito-msg"></div>
+        <div id="bufalito-interact">
+            <input type="text" id="bufalito-input" placeholder="Escribe tu pregunta...">
+            <button id="bufalito-send"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+    
+    <script src="../assets/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Función para mostrar mensajes de Bufalito
+        function mostrarSugerenciaBufalito(mensaje) {
+            const msgDiv = document.getElementById('bufalito-msg');
+            msgDiv.innerText = mensaje;
+            msgDiv.classList.add('show');
+            
+            setTimeout(() => {
+                msgDiv.classList.remove('show');
+                setTimeout(() => {
+                    msgDiv.innerText = '';
+                }, 300);
+            }, 4000);
+        }
+        
+        // Mensaje inicial
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                mostrarSugerenciaBufalito('¡Hola! Soy Bufalito, tu asistente virtual. ¿Necesitas ayuda en el dashboard?');
+            }, 1500);
+            
+            // Configurar clic en el modelo 3D para mostrar ayuda
+            document.querySelector('.modelViewPort').addEventListener('click', () => {
+                mostrarSugerenciaBufalito('Puedes preguntarme sobre: usuarios, salones, reportes o administradores.');
+            });
+        });
+        
+        // Interacción con Bufalito
+        document.getElementById('bufalito-send').addEventListener('click', function() {
+            const input = document.getElementById('bufalito-input').value.trim().toLowerCase();
+            let respuesta = '';
+            
+            if(!input) {
+                mostrarSugerenciaBufalito('Escribe tu pregunta para recibir ayuda.');
+                return;
+            }
+            
+            // Mostrar animación de carga
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+            
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-paper-plane"></i>';
+                
+                if(input.includes('usuarios') || input.includes('usuario') || input.includes('crud')) {
+                    respuesta = 'Haz clic en "Usuarios" para gestionar los usuarios del sistema.';
+                } 
+                else if(input.includes('salones') || input.includes('salón') || input.includes('aulas')) {
+                    respuesta = 'Ve a "Registro de Salones" para administrar los espacios disponibles.';
+                } 
+                else if(input.includes('reportes') || input.includes('estadísticas') || input.includes('datos')) {
+                    respuesta = 'La sección "Reportes" muestra estadísticas y registros de acceso.';
+                } 
+                else if(input.includes('registrar') || input.includes('nuevo') || input.includes('admin') || input.includes('administrador')) {
+                    respuesta = 'Usa "Registrar Administrador" para agregar nuevos usuarios con privilegios.';
+                }
+                else if(input.includes('hola') || input.includes('buenos días') || input.includes('buenas tardes')) {
+                    respuesta = '¡Hola! ¿En qué puedo ayudarte hoy?';
+                }
+                else if(input.includes('gracias') || input.includes('thank you')) {
+                    respuesta = '¡De nada! Estoy aquí para ayudarte.';
+                }
+                else {
+                    respuesta = 'No entendí tu pregunta. Prueba con: "usuarios", "salones", "reportes" o "administradores".';
+                }
+                
+                mostrarSugerenciaBufalito('Bufalito: ' + respuesta);
+                document.getElementById('bufalito-input').value = '';
+            }, 800);
+        });
+        
+        // Permitir enviar pregunta con Enter
+        document.getElementById('bufalito-input').addEventListener('keydown', function(e) {
+            if(e.key === 'Enter') {
+                document.getElementById('bufalito-send').click();
+            }
+        });
+    </script>
+</body>
+</html>
